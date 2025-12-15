@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>ยืนยันการจอง</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  body {
+    font-family: 'Prompt', sans-serif;
+    background: #ffeaf3;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* เอฟเฟกต์ประกายฟุ้งฟริ้ง */
+  .sparkle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: rgba(255, 182, 193, 0.8);
+    border-radius: 50%;
+    animation: floatUp 5s infinite ease-in-out;
+    pointer-events: none;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0.3); opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+  }
+
+  .card {
+    background: #ffffff;
+    max-width: 380px;
+    margin: 30px auto;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(255, 160, 200, 0.4);
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .logo {
+    width: 130px;
+    margin: 0 auto 15px;
+    display: block;
+  }
+
+  h2 {
+    font-size: 22px;
+    color: #d63384;
+    margin-bottom: 15px;
+  }
+
+  .detail-box {
+    background: #fff3fa;
+    padding: 15px;
+    border-radius: 15px;
+    text-align: left;
+    margin-top: 10px;
+    border: 1px solid #ffd0e6;
+  }
+  .detail-row {
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+  .detail-row span {
+    font-weight: bold;
+    color: #c21873;
+  }
+
+  #confirmButton, #homeButton {
+    width: 100%;
+    border: none;
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 50px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  #confirmButton {
+    background: #ff71b8;
+    color: white;
+    box-shadow: 0 4px 10px rgba(255, 112, 176, 0.4);
+  }
+  #confirmButton:hover { background: #ff8ecb; }
+
+  #homeButton {
+    background: #ffc7e6;
+    color: #8a2d5a;
+  }
+  #homeButton:hover {
+    background: #ffd7ef;
+  }
+
+  /* POP-UP QR CODE */
+  #qrPopup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(3px);
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+  }
+  #qrBox {
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    text-align: center;
+    width: 280px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+  #qrBox img {
+    width: 200px;
+  }
+</style>
+</head>
+<body>
+
+<!-- เอฟเฟกต์ประกายวิ้ง -->
+<script>
+  for (let i = 0; i < 25; i++) {
+    let s = document.createElement("div");
+    s.className = "sparkle";
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDelay = Math.random() * 3 + "s";
+    s.style.background = `rgba(255, ${120 + Math.random()*80}, ${140 + Math.random()*100}, 0.8)`;
+    document.body.appendChild(s);
+  }
+</script>
+
+<div class="card">
+
+    <!-- โลโก้ร้านจริง (เปลี่ยนตรงนี้เป็นลิงก์โลโก้ร้านของคุณ) -->
+    <img src="https://scontent.fbkk28-1.fna.fbcdn.net/v/t1.15752-9/594464179_4340629726224186_5289935207245377765_n.jpg?_nc_cat=108&ccb=1-7&_nc_sid=0024fc&_nc_ohc=Lqzvde9XOnQQ7kNvwGw_Kfw&_nc_oc=AdkA42aPBeiuMVcJn66joanpBiU5pVkAB_fgIl6T-sJMr9TncN5no6x-eqbpimHbE6iig2HErjaDf4wBRTGrOOs2&_nc_ad=z-m&_nc_cid=0&_nc_zt=23&_nc_ht=scontent.fbkk28-1.fna&oh=03_Q7cD4AFfVvQIG2_b9Cd24LugXHo7_-UL9styneroWow2UkJYbQ&oe=695B8A14" class="logo">
+
+    <h2>รายละเอียดการจองของคุณ 💗</h2>
+
+    <div class="detail-box">
+        <div class="detail-row">👤 ชื่อผู้จอง: <span id="displayCustomerName">-</span></div>
+        <div class="detail-row">📅 วันที่: <span id="displayDate">-</span></div>
+        <div class="detail-row">⏰ เวลา: <span id="displayTime">-</span></div>
+        <div class="detail-row">🍽 จำนวน: <span id="displayGuests">-</span></div>
+        <div class="detail-row">🎫 คิว: <span id="displayQueue">-</span></div>
+        <div class="detail-row">🪑 เลขโต๊ะ: <span id="displayTable">-</span></div>
+        <div class="detail-row">📞 เบอร์โทร: <span id="displayPhone">-</span></div>
+    </div>
+
+    <button id="confirmButton">ยืนยันการจอง</button>
+    <button id="homeButton">กลับหน้าแรก</button>
+</div>
+
+
+<!-- QR POP-UP -->
+<div id="qrPopup">
+  <div id="qrBox">
+      <h3>สแกนเพื่อยืนยันการจอง 💗</h3>
+      <img id="qrImage" src="">
+      <br><br>
+      <button onclick="qrPopup.style.display='none'" style="
+        background:#ff71b8;
+        border:none;
+        padding:10px 20px;
+        border-radius:25px;
+        color:white;
+        cursor:pointer;">
+        ปิด
+      </button>
+  </div>
+</div>
+
+<script>
+document.getElementById("confirmButton").addEventListener("click", function () {
+
+  const name  = encodeURIComponent(document.getElementById("displayCustomerName").textContent);
+  const phone = encodeURIComponent(document.getElementById("displayPhone").textContent);
+  const time  = encodeURIComponent(document.getElementById("displayTime").textContent);
+  const date  = encodeURIComponent(document.getElementById("displayDate").textContent);
+  const queue = encodeURIComponent(document.getElementById("displayQueue").textContent);
+  const table = encodeURIComponent(document.getElementById("displayTable").textContent);
+
+  const formURL =
+    "https://docs.google.com/forms/d/e/1FAIpQLSdlnKnRfzEtGdo2SVQgABkzyGdxB79paJKwPI-IvHOtJ5qygA/viewform?" +
+    "entry.1054146640=" + name +
+    "&entry.226118746=" + phone +
+    "&entry.2128841439=" + time +
+    "&entry.1942530773=" + date +
+    "&entry.306173151=" + queue +
+    "&entry.183649535=" + table;
+
+  window.open(formURL, "_blank");
+});
+</script>
+
+</body>
+</html>
